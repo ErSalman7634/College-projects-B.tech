@@ -11,7 +11,7 @@ scanf("%d",&b);
 printf("Third No");
 scanf("%d",&c);
 
- if (c > b > a)
+ if (c > b && b > a)
         printf("TRUE");
     else
         printf("FALSE");
