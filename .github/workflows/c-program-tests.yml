@@ -25,7 +25,7 @@ jobs:
           while IFS= read -r -d '' source; do
             name=$(basename "$source")
             output="/tmp/c-build/${count}_${name%.*}"
-            gcc -std=c11 -Wall -Wextra -pedantic "$source" -o "$output"
+            gcc -x c -std=c11 -Wall -Wextra -pedantic "$source" -o "$output"
             count=$((count + 1))
           done < <(find "1st sem" -type f \( -name '*.c' -o -name 'Adding3numbers' \) -print0)
           test "$count" -eq 18
