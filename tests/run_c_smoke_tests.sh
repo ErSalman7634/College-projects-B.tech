@@ -53,7 +53,7 @@ check_contains ifelse_fixed '' "The Condition is true"
 check_contains multiply2_fixed '' "56"
 check_contains subtract2_fixed '' "3"
 
-printf '0\n' | "$tmp/divide3" > "$tmp/divide-zero.txt" || true
+printf '1\n0\n2\n' | "$tmp/divide3" > "$tmp/divide-zero.txt" || true
 grep -Fq "Division by zero" "$tmp/divide-zero.txt"
 
 if printf 'abc\n' | "$tmp/ascending" > /dev/null 2>&1; then
