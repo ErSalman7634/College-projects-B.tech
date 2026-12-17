@@ -1,0 +1,51 @@
+name: Compile and test C programs
+
+on:
+  push:
+    branches: [main, debug-c-programs-2026-12]
+  pull_request:
+    branches: [main]
+
+jobs:
+  c-programs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up GCC
+        run: sudo apt-get update && sudo apt-get install -y gcc
+
+      - name: Compile every C exercise independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/c-build
+          count=0
+          while IFS= read -r -d '' source; do
+            name=$(basename "$source")
+            output="/tmp/c-build/${count}_${name%.*}"
+            gcc -std=c11 -Wall -Wextra -pedantic "$source" -o "$output"
+            count=$((count + 1))
+          done < <(find "1st sem" -type f \( -name '*.c' -o -name 'Adding3numbers' \) -print0)
+          test "$count" -eq 18
+          echo "Successfully compiled $count C exercises."
+
+      - name: Test ascending-order condition
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -Wall -Wextra -pedantic "1st sem/Code.c" -o /tmp/code-check
+          printf '2\n5\n9\n' | /tmp/code-check | grep -q 'TRUE'
+          printf '2\n9\n5\n' | /tmp/code-check | grep -q 'FALSE'
+          printf '2\n2\n9\n' | /tmp/code-check | grep -q 'FALSE'
+          echo "Ascending-order true/false/equal-value tests passed."
+
+      - name: Test invalid input handling
+        shell: bash
+        run: |
+          if printf 'abc\n' | /tmp/code-check >/dev/null 2>&1; then
+            echo "Invalid input was unexpectedly accepted."
+            exit 1
+          fi
+          echo "Invalid-input test passed."
