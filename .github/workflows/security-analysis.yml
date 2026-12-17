@@ -1,0 +1,38 @@
+name: Security analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "39 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  codeql:
+    name: CodeQL (C/C++)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: cpp
+          build-mode: manual
+      - name: Build C exercises for CodeQL tracing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/codeql-c-build
+          count=0
+          while IFS= read -r -d '' source; do
+            output="/tmp/codeql-c-build/${count}_$(basename "$source").out"
+            gcc -x c -std=c11 -Wall -Wextra -pedantic -c "$source" -o "$output"
+            count=$((count + 1))
+          done < <(find "1st sem" -type f \( -name '*.c' -o -name 'Adding3numbers' \) -print0)
+          test "$count" -eq 18
+      - uses: github/codeql-action/analyze@v3
