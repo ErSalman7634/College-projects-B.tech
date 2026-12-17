@@ -49,3 +49,7 @@ jobs:
             exit 1
           fi
           echo "Invalid-input test passed."
+
+      - name: Run all 18 C exercise runtime smoke tests with sanitizers
+        shell: bash
+        run: bash tests/run_c_smoke_tests.sh
