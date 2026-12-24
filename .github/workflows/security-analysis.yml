@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: cpp
           build-mode: manual
@@ -35,4 +35,4 @@ jobs:
             count=$((count + 1))
           done < <(find "1st sem" -type f \( -name '*.c' -o -name 'Adding3numbers' \) -print0)
           test "$count" -eq 18
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
